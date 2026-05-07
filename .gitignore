@@ -1,0 +1,17 @@
+# Monorepo / system
+.DS_Store
+.cursor/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Env files at repo root
+.env
+.env.*
+
+# Temp / cache
+.cache/
+tmp/
+*.tmp
