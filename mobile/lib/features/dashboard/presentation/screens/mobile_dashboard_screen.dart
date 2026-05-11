@@ -5,25 +5,56 @@ import 'package:mobile/core/theme/genbo_colors.dart';
 import 'package:mobile/features/authentication/presentation/auth_scope.dart';
 import 'package:mobile/features/authentication/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/authentication/presentation/screens/login_screen.dart';
+import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:mobile/features/dashboard/presentation/widgets/dashboard_account_tab.dart';
+import 'package:mobile/features/dashboard/presentation/widgets/dashboard_home_tab.dart';
+import 'package:mobile/features/dashboard/presentation/widgets/dashboard_order_tab.dart';
 
-class MobileDashboardScreen extends StatefulWidget {
+class MobileDashboardScreen extends StatelessWidget {
   const MobileDashboardScreen({super.key});
 
   @override
-  State<MobileDashboardScreen> createState() => _MobileDashboardScreenState();
+  Widget build(BuildContext context) {
+    return AuthScope(
+      child: BlocProvider(
+        create: (_) => DashboardCubit.create(),
+        child: const _DashboardShell(),
+      ),
+    );
+  }
 }
 
-class _MobileDashboardScreenState extends State<MobileDashboardScreen> {
-  Future<void> _logout(BuildContext blocContext) async {
+class _DashboardShell extends StatefulWidget {
+  const _DashboardShell();
+
+  @override
+  State<_DashboardShell> createState() => _DashboardShellState();
+}
+
+class _DashboardShellState extends State<_DashboardShell> {
+  int _tabIndex = 0;
+
+  static const _titles = ['Home', 'Order', 'Account'];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<DashboardCubit>().load();
+    });
+  }
+
+  Future<void> _logout() async {
     try {
-      await blocContext.read<AuthCubit>().logout();
+      await context.read<AuthCubit>().logout();
     } catch (_) {
       // Ignore API/provider failures; local sign-out still proceeds.
     } finally {
       await SessionStore().clearAccessToken();
     }
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginScreen()),
       (_) => false,
     );
@@ -31,56 +62,51 @@ class _MobileDashboardScreenState extends State<MobileDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final titleStyle = Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: GenboColors.label,
-        );
-
-    return AuthScope(
-      child: Builder(
-        builder: (innerContext) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Dashboard'),
-            bottom: const PreferredSize(
-              preferredSize: Size.fromHeight(3),
-              child: ColoredBox(
-                color: GenboColors.coral,
-                child: SizedBox(height: 3, width: double.infinity),
-              ),
-            ),
-            actions: [
-              IconButton(
-                onPressed: () => _logout(innerContext),
-                tooltip: 'Logout',
-                icon: const Icon(Icons.logout),
-                color: GenboColors.coral,
-              ),
-            ],
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Welcome', style: titleStyle),
-                const SizedBox(height: 8),
-                Container(
-                  width: 40,
-                  height: 3,
-                  decoration: const BoxDecoration(
-                    color: GenboColors.coral,
-                    borderRadius: BorderRadius.all(Radius.circular(2)),
-                  ),
+    final showAppBar = _tabIndex != 0;
+    return Scaffold(
+      appBar: showAppBar
+          ? AppBar(
+              title: Text(_titles[_tabIndex]),
+              bottom: const PreferredSize(
+                preferredSize: Size.fromHeight(3),
+                child: ColoredBox(
+                  color: GenboColors.coral,
+                  child: SizedBox(height: 3, width: double.infinity),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  'You are signed in to Genbo mobile.',
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ],
-            ),
+              ),
+            )
+          : null,
+      body: IndexedStack(
+        index: _tabIndex,
+        children: [
+          const DashboardHomeTab(),
+          const DashboardOrderTab(),
+          DashboardAccountTab(onSignOut: _logout),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _tabIndex,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: GenboColors.coral,
+        unselectedItemColor: GenboColors.hint,
+        onTap: (index) => setState(() => _tabIndex = index),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
           ),
-        ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long_outlined),
+            activeIcon: Icon(Icons.receipt_long),
+            label: 'Order',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Account',
+          ),
+        ],
       ),
     );
   }

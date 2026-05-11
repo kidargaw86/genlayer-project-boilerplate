@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\DeliveryAddress;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -26,6 +27,17 @@ class RouteServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        Route::bind('deliveryAddress', function (string $value): DeliveryAddress {
+            $user = request()->user();
+            abort_if($user === null, 404);
+
+            return DeliveryAddress::query()
+                ->whereKey($value)
+                ->where('user_id', $user->id)
+                ->where('is_deleted', false)
+                ->firstOrFail();
         });
 
         $this->routes(function () {

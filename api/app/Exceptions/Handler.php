@@ -2,8 +2,10 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -27,6 +29,27 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        $this->renderable(function (QueryException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            $message = config('app.debug')
+                ? $e->getMessage()
+                : 'A database error occurred.';
+
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+                'data' => null,
+                'errors' => null,
+                'meta' => [
+                    'timestamp' => now()->toIso8601String(),
+                    'api_version' => (string) config('app.api_version', 'v1'),
+                ],
+            ], 500);
         });
     }
 

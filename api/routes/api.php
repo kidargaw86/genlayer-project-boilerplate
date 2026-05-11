@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\UserDeliveryAddressController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,23 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+
+    Route::get('/user/delivery-addresses', [
+        UserDeliveryAddressController::class,
+        'index',
+    ]);
+    Route::post('/user/delivery-addresses', [
+        UserDeliveryAddressController::class,
+        'store',
+    ]);
+    Route::put('/user/delivery-addresses/{deliveryAddress}', [
+        UserDeliveryAddressController::class,
+        'update',
+    ]);
+    Route::delete('/user/delivery-addresses/{deliveryAddress}', [
+        UserDeliveryAddressController::class,
+        'destroy',
+    ]);
 
     Route::get('/user', function (Request $request) {
         return $request->user();
