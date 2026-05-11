@@ -1,0 +1,18 @@
+<div class="min-h-screen bg-slate-100 dark:bg-slate-900">
+  <div class="flex min-h-screen">
+    <app-sidebar [collapsed]="isSidebarCollapsed" (logout)="logout()" />
+
+    <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+      <app-top-nav
+        [profileName]="(authService.currentUser$ | async)?.name ?? 'Profile'"
+        (toggleSidebar)="toggleSidebar()"
+        (editProfile)="onEditProfile()"
+        (logout)="logout()"
+      />
+
+      <main class="flex-1 p-4 md:p-6">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+</div>

@@ -31,4 +31,16 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'sms' => [
+        'provider' => env('SMS_PROVIDER', 'log'),
+        'api_key' => env('SMS_API_KEY'),
+        'sender_id' => env('SMS_SENDER_ID', 'GENBO'),
+        'twilio' => [
+            'account_sid' => env('SMS_TWILIO_ACCOUNT_SID'),
+            'auth_token' => env('SMS_TWILIO_AUTH_TOKEN'),
+            'from_number' => env('SMS_TWILIO_FROM_NUMBER'),
+            'messaging_service_sid' => env('SMS_TWILIO_MESSAGING_SERVICE_SID'),
+        ],
+    ],
+
 ];

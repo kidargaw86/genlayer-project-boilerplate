@@ -1,0 +1,1 @@
+enum ConfirmationMethod { email, phone }

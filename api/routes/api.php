@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HealthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,14 +16,21 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/health', function () {
-    return response()->json([
-        'status' => 'ok',
-        'service' => 'laravel-api',
-        'timestamp' => now()->toIso8601String(),
-    ]);
-});
+Route::get('/health', HealthController::class);
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/verify-email', [AuthController::class, 'verifyEmail']);
+Route::get('/auth/verify-email-link', [AuthController::class, 'verifyEmailLink']);
+Route::post('/auth/verify-phone', [AuthController::class, 'verifyPhoneOtp']);
+Route::post('/auth/resend-confirmation', [AuthController::class, 'resendConfirmation']);
+
+Route::middleware('auth:api')->group(function () {
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
 });

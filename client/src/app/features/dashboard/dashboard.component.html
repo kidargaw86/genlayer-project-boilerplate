@@ -1,0 +1,29 @@
+<div class="mx-auto max-w-6xl space-y-6">
+  <div class="rounded-2xl bg-white p-6 shadow dark:bg-slate-800">
+    <h2 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Dashboard</h2>
+    <p class="mt-2 text-slate-600 dark:text-slate-300">
+      Welcome back{{ user ? ', ' + user.name : '' }}. This layout is shared for
+      all authenticated pages.
+    </p>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <div class="rounded-xl bg-white p-5 shadow dark:bg-slate-800">
+      <p class="text-sm text-slate-500 dark:text-slate-400">Active sessions</p>
+      <p class="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">1</p>
+    </div>
+    <div class="rounded-xl bg-white p-5 shadow dark:bg-slate-800">
+      <p class="text-sm text-slate-500 dark:text-slate-400">Pending notifications</p>
+      <p class="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">0</p>
+    </div>
+    <div class="rounded-xl bg-white p-5 shadow dark:bg-slate-800">
+      <p class="text-sm text-slate-500 dark:text-slate-400">API connection</p>
+      <p class="mt-2 text-2xl font-semibold text-emerald-600">Healthy</p>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+    <p class="text-sm text-slate-500 dark:text-slate-400">Authenticated user email</p>
+    <p class="mt-1 font-medium text-slate-800 dark:text-slate-100">{{ user?.email ?? 'N/A' }}</p>
+  </div>
+</div>

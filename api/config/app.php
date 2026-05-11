@@ -57,6 +57,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'api_version' => env('API_VERSION', 'v1'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*
