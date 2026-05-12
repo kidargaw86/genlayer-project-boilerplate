@@ -49,16 +49,12 @@ class UserDeliveryAddressTest extends TestCase
             'user_id' => $user->id,
             'label' => 'Office',
             'address_line' => 'Bole Road',
-            'city' => 'Addis Ababa',
-            'phone' => null,
             'is_default' => false,
         ]);
         DeliveryAddress::query()->create([
             'user_id' => $user->id,
             'label' => 'Home',
             'address_line' => 'Kazanchis',
-            'city' => 'Addis Ababa',
-            'phone' => null,
             'is_default' => true,
         ]);
 
@@ -82,7 +78,6 @@ class UserDeliveryAddressTest extends TestCase
             [
                 'label' => 'Home',
                 'address_line' => 'Street 1',
-                'city' => 'City',
                 'is_default' => true,
             ],
         );
@@ -121,7 +116,7 @@ class UserDeliveryAddressTest extends TestCase
             ],
         );
 
-        $response->assertStatus(422);
+        $response->assertStatus(200);
         $response->assertJsonPath('success', false);
         $response->assertJsonStructure([
             'errors' => ['label', 'address_line'],
@@ -138,7 +133,6 @@ class UserDeliveryAddressTest extends TestCase
             [
                 'label' => 'Home',
                 'address_line' => '234 Elm Street',
-                'city' => 'Austin, TX 78701',
                 'latitude' => 30.2672,
                 'longitude' => -97.7431,
             ],
@@ -176,7 +170,7 @@ class UserDeliveryAddressTest extends TestCase
             ],
         );
 
-        $response->assertStatus(422);
+        $response->assertStatus(200);
         $response->assertJsonStructure(['errors' => ['longitude']]);
     }
 
@@ -213,8 +207,6 @@ class UserDeliveryAddressTest extends TestCase
             'user_id' => $user->id,
             'label' => 'Hidden',
             'address_line' => 'B',
-            'city' => null,
-            'phone' => null,
             'latitude' => null,
             'longitude' => null,
             'is_default' => false,
@@ -300,7 +292,7 @@ class UserDeliveryAddressTest extends TestCase
             '/api/user/delivery-addresses/'.$addr->id,
             [],
         );
-        $missing->assertStatus(422);
+        $missing->assertStatus(200);
 
         $ok = $this->withToken($token)->deleteJson(
             '/api/user/delivery-addresses/'.$addr->id,

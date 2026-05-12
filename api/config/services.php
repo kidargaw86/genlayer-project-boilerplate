@@ -43,4 +43,36 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Passport (password + refresh grants)
+    |--------------------------------------------------------------------------
+    |
+    | Create a password grant client: php artisan passport:client --password
+    | Then set the ID and secret here. When both are set, login returns
+    | refresh_token and POST /api/auth/refresh can mint new access tokens.
+    |
+    | Token lifetimes (override via .env):
+    |   PASSPORT_ACCESS_TOKEN_TTL_MINUTES
+    |   PASSPORT_REFRESH_TOKEN_TTL_DAYS
+    |   PASSPORT_PERSONAL_ACCESS_TOKEN_TTL_MINUTES (createToken fallback)
+    |
+    */
+    'passport' => [
+        'password_client_id' => env('PASSPORT_PASSWORD_CLIENT_ID'),
+        'password_client_secret' => env('PASSPORT_PASSWORD_CLIENT_SECRET'),
+        'access_token_ttl_minutes' => max(
+            1,
+            (int) env('PASSPORT_ACCESS_TOKEN_TTL_MINUTES', 60),
+        ),
+        'refresh_token_ttl_days' => max(
+            1,
+            (int) env('PASSPORT_REFRESH_TOKEN_TTL_DAYS', 3),
+        ),
+        'personal_access_token_ttl_minutes' => max(
+            1,
+            (int) env('PASSPORT_PERSONAL_ACCESS_TOKEN_TTL_MINUTES', 60),
+        ),
+    ],
+
 ];

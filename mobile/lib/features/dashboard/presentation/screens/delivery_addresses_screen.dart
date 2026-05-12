@@ -11,6 +11,7 @@ import 'package:mobile/features/dashboard/domain/usecases/delete_delivery_addres
 import 'package:mobile/features/dashboard/domain/usecases/fetch_delivery_addresses_use_case.dart';
 import 'package:mobile/features/dashboard/domain/usecases/update_delivery_address_use_case.dart';
 import 'package:mobile/features/dashboard/presentation/screens/delivery_address_form_screen.dart';
+import 'package:mobile/features/dashboard/presentation/screens/select_delivery_location_screen.dart';
 
 class _AddressPageDeps {
   _AddressPageDeps._(
@@ -89,10 +90,8 @@ class _DeliveryAddressesScreenState extends State<DeliveryAddressesScreen> {
   Future<void> _openCreate() async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => DeliveryAddressFormScreen(
-          existing: null,
-          createCase: _deps.create,
-          updateCase: _deps.update,
+        builder: (_) => SelectDeliveryLocationScreen(
+          create: _deps.create,
         ),
       ),
     );
@@ -106,7 +105,6 @@ class _DeliveryAddressesScreenState extends State<DeliveryAddressesScreen> {
       MaterialPageRoute(
         builder: (_) => DeliveryAddressFormScreen(
           existing: address,
-          createCase: _deps.create,
           updateCase: _deps.update,
         ),
       ),

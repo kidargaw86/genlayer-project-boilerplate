@@ -74,10 +74,12 @@ class ApiResponseContractTest extends TestCase
             'password_confirmation' => 'not-matching',
         ]);
 
-        $this->assertContract($response, false, 422);
+        $this->assertContract($response, false, 200);
         $response->assertJsonStructure([
             'errors' => ['name', 'email', 'password'],
         ]);
+        $firstError = collect($response->json('errors'))->flatten()->first();
+        $response->assertJsonPath('message', $firstError);
     }
 
     public function test_login_and_me_endpoint_follow_standard_contract(): void

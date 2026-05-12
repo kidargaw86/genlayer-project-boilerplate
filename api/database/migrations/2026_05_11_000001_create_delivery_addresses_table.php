@@ -13,8 +13,6 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('label', 120);
             $table->string('address_line', 255);
-            $table->string('city', 120)->nullable();
-            $table->string('phone', 32)->nullable();
             $table->boolean('is_default')->default(false);
             $table->timestamps();
         });

@@ -51,7 +51,7 @@ class _DashboardShellState extends State<_DashboardShell> {
     } catch (_) {
       // Ignore API/provider failures; local sign-out still proceeds.
     } finally {
-      await SessionStore().clearAccessToken();
+      await SessionStore().clearAllTokens();
     }
     if (!mounted) return;
     Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(

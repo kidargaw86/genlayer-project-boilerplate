@@ -25,11 +25,13 @@ Route::post('/auth/verify-email', [AuthController::class, 'verifyEmail']);
 Route::get('/auth/verify-email-link', [AuthController::class, 'verifyEmailLink']);
 Route::post('/auth/verify-phone', [AuthController::class, 'verifyPhoneOtp']);
 Route::post('/auth/resend-confirmation', [AuthController::class, 'resendConfirmation']);
+Route::post('/auth/refresh', [AuthController::class, 'refresh']);
 
 Route::middleware('auth:api')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/auth/password', [AuthController::class, 'changePassword']);
 
     Route::get('/user/delivery-addresses', [
         UserDeliveryAddressController::class,

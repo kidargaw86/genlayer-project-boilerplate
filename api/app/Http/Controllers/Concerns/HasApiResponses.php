@@ -26,7 +26,12 @@ trait HasApiResponses
 
     protected function validationError(array $errors, string $message = 'The given data was invalid.'): JsonResponse
     {
-        return $this->respond(false, $message, null, $errors, 422);
+        $first = collect($errors)->flatten()->first();
+        $resolvedMessage = is_string($first) && $first !== ''
+            ? $first
+            : $message;
+
+        return $this->respond(false, $resolvedMessage, null, $errors, 422);
     }
 
     protected function serverError(string $message = 'Server error.'): JsonResponse
@@ -59,12 +64,22 @@ trait HasApiResponses
             $data = $data->items();
         }
 
+        $httpStatus = $statusCode;
+        if (
+            ! $success
+            && $statusCode >= 400
+            && $statusCode < 500
+            && request()->is('api/*')
+        ) {
+            $httpStatus = 200;
+        }
+
         return response()->json([
             'success' => $success,
             'message' => $message,
             'data' => $data,
             'errors' => $errors,
             'meta' => $meta,
-        ], $statusCode);
+        ], $httpStatus);
     }
 }

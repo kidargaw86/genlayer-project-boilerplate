@@ -231,6 +231,29 @@ namespace App\Swagger;
  *     )
  * )
  *
+ * @OA\Post(
+ *     path="/api/auth/refresh",
+ *     tags={"Auth"},
+ *     summary="Refresh access token (requires Passport password client on server)",
+ *     @OA\RequestBody(
+ *         required=true,
+ *         @OA\JsonContent(
+ *             required={"refresh_token"},
+ *             @OA\Property(property="refresh_token", type="string")
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=200,
+ *         description="Standard envelope; success true with new token in data",
+ *         @OA\JsonContent(
+ *             type="object",
+ *             @OA\Property(property="success", type="boolean"),
+ *             @OA\Property(property="message", type="string"),
+ *             @OA\Property(property="data", type="object")
+ *         )
+ *     )
+ * )
+ *
  * @OA\Get(
  *     path="/api/auth/me",
  *     tags={"Auth"},
@@ -240,6 +263,38 @@ namespace App\Swagger;
  *     @OA\Response(
  *         response=401,
  *         description="Unauthorized",
+ *         @OA\JsonContent(ref="#/components/schemas/UnauthorizedResponse")
+ *     )
+ * )
+ *
+ * @OA\Put(
+ *     path="/api/auth/password",
+ *     tags={"Auth"},
+ *     summary="Change password (authenticated user only)",
+ *     security={{"bearerAuth":{}}},
+ *     @OA\RequestBody(
+ *         required=true,
+ *         @OA\JsonContent(
+ *             required={"current_password","password","password_confirmation"},
+ *             @OA\Property(property="current_password", type="string", example="password"),
+ *             @OA\Property(property="password", type="string", example="newpassword123"),
+ *             @OA\Property(property="password_confirmation", type="string", example="newpassword123")
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=200,
+ *         description="Always HTTP 200. Check success: true for update, false for validation or business rules (errors populated).",
+ *         @OA\JsonContent(
+ *             type="object",
+ *             @OA\Property(property="success", type="boolean"),
+ *             @OA\Property(property="message", type="string"),
+ *             @OA\Property(property="data", nullable=true),
+ *             @OA\Property(property="errors", nullable=true, type="object")
+ *         )
+ *     ),
+ *     @OA\Response(
+ *         response=401,
+ *         description="Missing or invalid bearer token",
  *         @OA\JsonContent(ref="#/components/schemas/UnauthorizedResponse")
  *     )
  * )

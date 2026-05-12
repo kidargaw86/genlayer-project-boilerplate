@@ -16,8 +16,6 @@ final class DeliveryAddress extends Model
         'user_id',
         'label',
         'address_line',
-        'city',
-        'phone',
         'latitude',
         'longitude',
         'is_default',

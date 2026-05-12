@@ -55,18 +55,33 @@ class Handler extends ExceptionHandler
 
     /**
      * Convert a validation exception to a standardized API JSON response.
+     *
+     * For /api/* JSON requests: always HTTP 200; clients use success, message,
+     * and errors. Top-level message is the first field error when present.
      */
     protected function invalidJson($request, ValidationException $exception): JsonResponse
     {
-        return response()->json([
+        $errors = $exception->errors();
+        $firstFieldMessage = collect($errors)->flatten()->first();
+        $message = is_string($firstFieldMessage) && $firstFieldMessage !== ''
+            ? $firstFieldMessage
+            : $exception->getMessage();
+
+        $payload = [
             'success' => false,
-            'message' => $exception->getMessage(),
+            'message' => $message,
             'data' => null,
-            'errors' => $exception->errors(),
+            'errors' => $errors,
             'meta' => [
                 'timestamp' => now()->toIso8601String(),
                 'api_version' => (string) config('app.api_version', 'v1'),
             ],
-        ], $exception->status);
+        ];
+
+        if ($request->is('api/*')) {
+            return response()->json($payload, 200);
+        }
+
+        return response()->json($payload, $exception->status);
     }
 }

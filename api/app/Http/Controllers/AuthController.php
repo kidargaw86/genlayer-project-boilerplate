@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Contracts\SmsSender;
 use App\Models\User;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
@@ -173,6 +175,34 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+
+        if ($this->passwordGrantConfigured()) {
+            $oauth = self::dispatchOAuthTokenRequest([
+                'grant_type' => 'password',
+                'client_id' => (string) config('services.passport.password_client_id'),
+                'client_secret' => (string) config('services.passport.password_client_secret'),
+                'username' => $validated['email'],
+                'password' => $validated['password'],
+                'scope' => '',
+            ]);
+
+            if ($oauth['status'] !== 200 || ! isset($oauth['body']['access_token'])) {
+                return $this->serverError(
+                    'Unable to issue an access token. Check Passport password client configuration.',
+                );
+            }
+
+            $body = $oauth['body'];
+
+            return $this->ok([
+                'user' => $user,
+                'token' => $body['access_token'],
+                'refresh_token' => $body['refresh_token'] ?? null,
+                'expires_in' => $body['expires_in'] ?? null,
+                'token_type' => $body['token_type'] ?? 'Bearer',
+            ], 'Login successful.');
+        }
+
         $token = $user->createToken('auth-token')->accessToken;
 
         return $this->ok([
@@ -180,6 +210,49 @@ class AuthController extends Controller
             'token' => $token,
             'token_type' => 'Bearer',
         ], 'Login successful.');
+    }
+
+    public function refresh(Request $request): JsonResponse
+    {
+        if (! $this->passwordGrantConfigured()) {
+            return $this->badRequest(
+                'Token refresh is not configured.',
+                [
+                    'refresh_token' => [
+                        'Refresh is unavailable. Please sign in again.',
+                    ],
+                ],
+            );
+        }
+
+        $validated = $request->validate([
+            'refresh_token' => ['required', 'string'],
+        ]);
+
+        $oauth = self::dispatchOAuthTokenRequest([
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $validated['refresh_token'],
+            'client_id' => (string) config('services.passport.password_client_id'),
+            'client_secret' => (string) config('services.passport.password_client_secret'),
+            'scope' => '',
+        ]);
+
+        if ($oauth['status'] !== 200 || ! isset($oauth['body']['access_token'])) {
+            return $this->validationError([
+                'refresh_token' => [
+                    'The refresh token is invalid or has expired.',
+                ],
+            ], 'Refresh failed.');
+        }
+
+        $body = $oauth['body'];
+
+        return $this->ok([
+            'token' => $body['access_token'],
+            'refresh_token' => $body['refresh_token'] ?? $validated['refresh_token'],
+            'expires_in' => $body['expires_in'] ?? null,
+            'token_type' => $body['token_type'] ?? 'Bearer',
+        ], 'Token refreshed.');
     }
 
     public function logout(Request $request): JsonResponse
@@ -318,6 +391,47 @@ class AuthController extends Controller
         return $this->ok($user, 'Profile updated successfully.');
     }
 
+    public function changePassword(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $validator = Validator::make($request->all(), [
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationError($validator->errors()->toArray());
+        }
+
+        $validated = $validator->validated();
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return $this->validationError([
+                'current_password' => [
+                    'The current password is incorrect.',
+                ],
+            ]);
+        }
+
+        if (Hash::check($validated['password'], $user->password)) {
+            return $this->badRequest(
+                'New password must be different from your current password.',
+                [
+                    'password' => [
+                        'Choose a password that is different from your current one.',
+                    ],
+                ],
+            );
+        }
+
+        $user->password = $validated['password'];
+        $user->save();
+
+        return $this->ok(null, 'Password updated successfully.');
+    }
+
     private function throttleKey(string $email, ?string $ip): string
     {
         return strtolower($email).'|'.($ip ?? 'unknown');
@@ -363,5 +477,35 @@ class AuthController extends Controller
         $user->save();
 
         return $this->ok($user, 'Email verified successfully.');
+    }
+
+    /**
+     * @return array{status:int, body:array<string, mixed>}
+     */
+    private static function dispatchOAuthTokenRequest(array $formParams): array
+    {
+        $request = Request::create('/oauth/token', 'POST', $formParams, server: [
+            'CONTENT_TYPE' => 'application/x-www-form-urlencoded',
+            'HTTP_ACCEPT' => 'application/json',
+        ]);
+        /** @var Kernel $kernel */
+        $kernel = app(Kernel::class);
+        $response = $kernel->handle($request);
+        $decoded = json_decode($response->getContent(), true);
+        $kernel->terminate($request, $response);
+
+        return [
+            'status' => $response->getStatusCode(),
+            'body' => is_array($decoded) ? $decoded : [],
+        ];
+    }
+
+    private function passwordGrantConfigured(): bool
+    {
+        $id = config('services.passport.password_client_id');
+        $secret = config('services.passport.password_client_secret');
+
+        return is_string($id) && $id !== ''
+            && is_string($secret) && $secret !== '';
     }
 }

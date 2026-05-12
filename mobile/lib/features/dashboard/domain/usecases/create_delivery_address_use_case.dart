@@ -9,8 +9,6 @@ class CreateDeliveryAddressUseCase {
   Future<DeliveryAddress> call({
     required String label,
     required String addressLine,
-    String? city,
-    String? phone,
     double? latitude,
     double? longitude,
     bool isDefault = false,
@@ -19,8 +17,6 @@ class CreateDeliveryAddressUseCase {
     return _repo.create(
       label: label,
       addressLine: addressLine,
-      city: city,
-      phone: phone,
       latitude: latitude,
       longitude: longitude,
       isDefault: isDefault,

@@ -34,8 +34,6 @@ final class UserDeliveryAddressController extends Controller
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:120'],
             'address_line' => ['required', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:32'],
             'latitude' => [
                 'nullable',
                 'required_with:longitude',
@@ -74,8 +72,6 @@ final class UserDeliveryAddressController extends Controller
             return $user->deliveryAddresses()->create([
                 'label' => $validated['label'],
                 'address_line' => $validated['address_line'],
-                'city' => $validated['city'] ?? null,
-                'phone' => $validated['phone'] ?? null,
                 'latitude' => $validated['latitude'] ?? null,
                 'longitude' => $validated['longitude'] ?? null,
                 'is_default' => $effectiveDefault,
@@ -96,8 +92,6 @@ final class UserDeliveryAddressController extends Controller
         $validated = $request->validate([
             'label' => ['required', 'string', 'max:120'],
             'address_line' => ['required', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:32'],
             'latitude' => [
                 'nullable',
                 'required_with:longitude',
@@ -137,8 +131,6 @@ final class UserDeliveryAddressController extends Controller
             $deliveryAddress->fill([
                 'label' => $validated['label'],
                 'address_line' => $validated['address_line'],
-                'city' => $validated['city'] ?? null,
-                'phone' => $validated['phone'] ?? null,
                 'latitude' => $validated['latitude'] ?? null,
                 'longitude' => $validated['longitude'] ?? null,
                 'is_default' => $newDefault,
@@ -207,8 +199,6 @@ final class UserDeliveryAddressController extends Controller
             'id' => $a->id,
             'label' => $a->label,
             'address_line' => $a->address_line,
-            'city' => $a->city,
-            'phone' => $a->phone,
             'latitude' => $a->latitude,
             'longitude' => $a->longitude,
             'is_default' => $a->is_default,

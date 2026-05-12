@@ -6,8 +6,6 @@ abstract class DeliveryAddressesRepository {
   Future<DeliveryAddress> create({
     required String label,
     required String addressLine,
-    String? city,
-    String? phone,
     double? latitude,
     double? longitude,
     bool isDefault,
@@ -18,8 +16,6 @@ abstract class DeliveryAddressesRepository {
     required int id,
     required String label,
     required String addressLine,
-    String? city,
-    String? phone,
     double? latitude,
     double? longitude,
     bool? isDefault,

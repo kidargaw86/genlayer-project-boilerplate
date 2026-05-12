@@ -28,7 +28,10 @@ class AuthRepositoryImpl implements AuthRepository {
       throw Exception('Login token was not returned.');
     }
 
-    await _sessionStore.saveAccessToken(token);
+    await _sessionStore.saveTokens(
+      accessToken: token,
+      refreshToken: data['refresh_token']?.toString(),
+    );
 
     return (user, token);
   }
@@ -123,7 +126,7 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await _remote.logout();
     } finally {
-      await _sessionStore.clearAccessToken();
+      await _sessionStore.clearAllTokens();
     }
   }
 

@@ -59,6 +59,12 @@ class AuthRemoteDataSource {
     return _api.post('/api/auth/resend-confirmation', payload);
   }
 
+  Future<Map<String, dynamic>> refresh(String refreshToken) {
+    return _api.post('/api/auth/refresh', {
+      'refresh_token': refreshToken,
+    });
+  }
+
   Future<Map<String, dynamic>> logout() {
     return _api.post('/api/auth/logout', {}, withAuth: true);
   }

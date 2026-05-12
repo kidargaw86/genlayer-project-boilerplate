@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('delivery_addresses', function (Blueprint $table): void {
             if (! Schema::hasColumn('delivery_addresses', 'latitude')) {
-                $table->decimal('latitude', 10, 7)->nullable()->after('phone');
+                $table->decimal('latitude', 10, 7)->nullable()->after('address_line');
             }
             if (! Schema::hasColumn('delivery_addresses', 'longitude')) {
                 $table->decimal('longitude', 10, 7)->nullable()->after('latitude');

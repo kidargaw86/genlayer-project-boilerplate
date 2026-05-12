@@ -29,8 +29,6 @@ class DeliveryAddressesRemoteDataSource {
   Future<DeliveryAddress> create({
     required String label,
     required String addressLine,
-    String? city,
-    String? phone,
     double? latitude,
     double? longitude,
     bool isDefault = false,
@@ -39,8 +37,6 @@ class DeliveryAddressesRemoteDataSource {
     final payload = _addressPayload(
       label: label,
       addressLine: addressLine,
-      city: city,
-      phone: phone,
       latitude: latitude,
       longitude: longitude,
       isDefault: isDefault,
@@ -65,8 +61,6 @@ class DeliveryAddressesRemoteDataSource {
     required int id,
     required String label,
     required String addressLine,
-    String? city,
-    String? phone,
     double? latitude,
     double? longitude,
     bool? isDefault,
@@ -75,8 +69,6 @@ class DeliveryAddressesRemoteDataSource {
     final payload = _addressPayload(
       label: label,
       addressLine: addressLine,
-      city: city,
-      phone: phone,
       latitude: latitude,
       longitude: longitude,
       isDefault: isDefault,
@@ -121,8 +113,6 @@ class DeliveryAddressesRemoteDataSource {
   Map<String, dynamic> _addressPayload({
     required String label,
     required String addressLine,
-    String? city,
-    String? phone,
     double? latitude,
     double? longitude,
     bool? isDefault,
@@ -132,12 +122,6 @@ class DeliveryAddressesRemoteDataSource {
       'label': label,
       'address_line': addressLine,
     };
-    if (city != null && city.trim().isNotEmpty) {
-      payload['city'] = city.trim();
-    }
-    if (phone != null && phone.trim().isNotEmpty) {
-      payload['phone'] = phone.trim();
-    }
     if (latitude != null && longitude != null) {
       payload['latitude'] = latitude;
       payload['longitude'] = longitude;

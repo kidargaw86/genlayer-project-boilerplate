@@ -4,8 +4,6 @@ class DeliveryAddress {
     required this.id,
     required this.label,
     required this.addressLine,
-    this.city,
-    this.phone,
     this.latitude,
     this.longitude,
     required this.isDefault,
@@ -15,8 +13,6 @@ class DeliveryAddress {
   final int id;
   final String label;
   final String addressLine;
-  final String? city;
-  final String? phone;
   final double? latitude;
   final double? longitude;
   final bool isDefault;
@@ -47,8 +43,6 @@ class DeliveryAddress {
       id: (json['id'] as num).toInt(),
       label: json['label'] as String,
       addressLine: json['address_line'] as String,
-      city: json['city'] as String?,
-      phone: json['phone'] as String?,
       latitude: _doubleFromJson(json['latitude']),
       longitude: _doubleFromJson(json['longitude']),
       isDefault: json['is_default'] == true,
@@ -56,21 +50,9 @@ class DeliveryAddress {
     );
   }
 
-  /// Multi-line friendly subtitle (street + locality).
-  String get cardSubtitle {
-    final parts = <String>[addressLine.trim()];
-    final c = city?.trim();
-    if (c != null && c.isNotEmpty) {
-      parts.add(c);
-    }
-    return parts.join(', ');
-  }
+  /// Multi-line friendly subtitle (street / building line).
+  String get cardSubtitle => addressLine.trim();
 
-  /// Short line for the home header (label · place).
-  String get headerDisplayLine {
-    final place = (city != null && city!.trim().isNotEmpty)
-        ? city!.trim()
-        : addressLine.trim();
-    return '$label · $place';
-  }
+  /// Short line for the home header (label · street).
+  String get headerDisplayLine => '$label · ${addressLine.trim()}';
 }
