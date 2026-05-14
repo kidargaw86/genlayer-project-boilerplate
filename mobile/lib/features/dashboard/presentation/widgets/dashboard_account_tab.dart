@@ -66,16 +66,22 @@ class DashboardAccountTab extends StatelessWidget {
     );
   }
 
+  // In the widget that calls _openChangePassword, add this check:
   static void _openChangePassword(BuildContext context) {
-    final authCubit = context.read<AuthCubit>();
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => BlocProvider.value(
-          value: authCubit,
-          child: const ChangePasswordScreen(),
+    try {
+      final authCubit = context.read<AuthCubit>();
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder:
+              (_) => BlocProvider.value(
+                value: authCubit,
+                child: const ChangePasswordScreen(),
+              ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      debugPrint('AuthCubit not found: $e');
+    }
   }
 
   static void _showComingSoon(BuildContext context, [String? feature]) {
@@ -140,7 +146,10 @@ class _AccountCurvedProfileBlock extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color.fromARGB(255, 255, 255, 255), width: 3),
+                    border: Border.all(
+                      color: const Color.fromARGB(255, 255, 255, 255),
+                      width: 3,
+                    ),
                   ),
                   child: CircleAvatar(
                     radius: 52,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mobile/core/session_store.dart';
 import 'package:mobile/core/theme/genbo_colors.dart';
 import 'package:mobile/core/widgets/genbo_curved_screen_header.dart';
 import 'package:mobile/core/widgets/genbo_curved_screen_heading_row.dart';
@@ -8,6 +9,7 @@ import 'package:mobile/core/widgets/genbo_primary_button.dart';
 import 'package:mobile/core/widgets/genbo_success_confirmation_screen.dart';
 import 'package:mobile/core/widgets/genbo_underlined_field.dart';
 import 'package:mobile/features/authentication/presentation/cubit/auth_cubit.dart';
+import 'package:mobile/features/authentication/presentation/screens/login_screen.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -90,10 +92,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     setState(() => _submitting = true);
     try {
       final message = await context.read<AuthCubit>().changePassword(
-            currentPassword: _currentController.text,
-            password: _passwordController.text,
-            passwordConfirmation: _confirmController.text,
-          );
+        currentPassword: _currentController.text,
+        password: _passwordController.text,
+        passwordConfirmation: _confirmController.text,
+      );
       if (!mounted) {
         return;
       }
@@ -108,15 +110,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         if (!context.mounted) {
           return;
         }
+        final auth = context.read<AuthCubit>();
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
             builder: (ctx) => GenboSuccessConfirmationScreen(
               title: 'Password updated!',
               message:
-                  'Your password was changed successfully. You can continue '
-                  'using the app with your new password.',
+                  'Your password was changed successfully. For your '
+                  'security, you will be signed out. Tap Confirm, then sign '
+                  'in again with your new password.',
               actionLabel: 'Confirm',
-              onAction: () => Navigator.of(ctx).pop(),
+              onAction: () => _signOutAfterPasswordChange(auth, ctx),
             ),
           ),
         );
@@ -131,6 +135,26 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         setState(() => _submitting = false);
       }
     }
+  }
+
+  Future<void> _signOutAfterPasswordChange(
+    AuthCubit auth,
+    BuildContext confirmationContext,
+  ) async {
+    try {
+      await auth.logout();
+    } catch (_) {
+      // Ignore API failures; local session is still cleared below.
+    } finally {
+      await SessionStore().clearAllTokens();
+    }
+    if (!confirmationContext.mounted) {
+      return;
+    }
+    Navigator.of(confirmationContext, rootNavigator: true).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
   }
 
   static String _userFacingError(Object e) {
@@ -187,8 +211,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         'Use at least 8 characters. Your new password '
                         'must differ from the current one.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: GenboColors.label,
-                            ),
+                          color: GenboColors.label,
+                        ),
                       ),
                       const SizedBox(height: 20),
                       GenboUnderlinedPasswordField(
@@ -197,8 +221,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         focusNode: _currentFocus,
                         hintText: 'Enter current password',
                         textInputAction: TextInputAction.next,
-                        onFieldSubmitted: (_) =>
-                            _passwordFocus.requestFocus(),
+                        onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                         validator: (value) {
                           if (!_showCurrentErrors) return null;
                           if (value == null || value.isEmpty) {
@@ -214,8 +237,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         focusNode: _passwordFocus,
                         hintText: 'At least 8 characters',
                         textInputAction: TextInputAction.next,
-                        onFieldSubmitted: (_) =>
-                            _confirmFocus.requestFocus(),
+                        onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
                         validator: (value) {
                           if (!_showPasswordErrors) return null;
                           if (value == null || value.isEmpty) {

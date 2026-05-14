@@ -7,7 +7,7 @@ import 'package:mobile/features/authentication/domain/repositories/auth_reposito
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(ApiClient api, this._sessionStore)
-      : _remote = AuthRemoteDataSource(api);
+    : _remote = AuthRemoteDataSource(api);
 
   final SessionStore _sessionStore;
   final AuthRemoteDataSource _remote;
@@ -17,7 +17,9 @@ class AuthRepositoryImpl implements AuthRepository {
     final response = await _remote.login(email, password);
 
     if ((response['success'] as bool?) != true) {
-      throw Exception(_extractApiErrorMessage(response, fallback: 'Login failed.'));
+      throw Exception(
+        _extractApiErrorMessage(response, fallback: 'Login failed.'),
+      );
     }
 
     final data = response['data'] as Map<String, dynamic>? ?? {};
@@ -71,10 +73,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
     if ((response['success'] as bool?) != true) {
       throw Exception(
-        _extractApiErrorMessage(
-          response,
-          fallback: 'Password change failed.',
-        ),
+        _extractApiErrorMessage(response, fallback: 'Password change failed.'),
       );
     }
   }
@@ -123,7 +122,10 @@ class AuthRepositoryImpl implements AuthRepository {
           success: false,
           alreadyRegisteredPending: true,
           message: response['message']?.toString(),
-          pendingMethod: method == 'phone' ? ConfirmationMethod.phone : ConfirmationMethod.email,
+          pendingMethod:
+              method == 'phone'
+                  ? ConfirmationMethod.phone
+                  : ConfirmationMethod.email,
           pendingEmail: data['email']?.toString(),
           pendingPhone: data['phone']?.toString(),
         );
@@ -132,7 +134,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
     return RegisterResult(
       success: false,
-      message: _extractApiErrorMessage(response, fallback: 'Registration failed.'),
+      message: _extractApiErrorMessage(
+        response,
+        fallback: 'Registration failed.',
+      ),
     );
   }
 
@@ -141,7 +146,12 @@ class AuthRepositoryImpl implements AuthRepository {
     final response = await _remote.verifyPhone(phone, otp);
 
     if ((response['success'] as bool?) != true) {
-      throw Exception(_extractApiErrorMessage(response, fallback: 'Phone verification failed.'));
+      throw Exception(
+        _extractApiErrorMessage(
+          response,
+          fallback: 'Phone verification failed.',
+        ),
+      );
     }
 
     return (response['success'] as bool?) == true;
@@ -160,7 +170,12 @@ class AuthRepositoryImpl implements AuthRepository {
     );
 
     if ((response['success'] as bool?) != true) {
-      throw Exception(_extractApiErrorMessage(response, fallback: 'Resend confirmation failed.'));
+      throw Exception(
+        _extractApiErrorMessage(
+          response,
+          fallback: 'Resend confirmation failed.',
+        ),
+      );
     }
   }
 
