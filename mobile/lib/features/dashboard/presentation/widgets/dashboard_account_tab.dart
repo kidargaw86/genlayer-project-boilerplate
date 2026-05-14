@@ -8,6 +8,19 @@ import 'package:mobile/features/authentication/presentation/cubit/auth_cubit.dar
 import 'package:mobile/features/authentication/presentation/cubit/auth_state.dart';
 import 'package:mobile/features/authentication/presentation/screens/change_password_screen.dart';
 
+/// Routes opened from the account menu card (and profile header).
+enum _AccountMenuRoute {
+  profileQuick,
+  themes,
+  settings,
+  notification,
+  hotkeys,
+  downloadApps,
+  referrals,
+  help,
+  trash,
+}
+
 String _nameInitials(String name) {
   final trimmed = name.trim();
   if (trimmed.isEmpty) return '?';
@@ -42,54 +55,163 @@ class DashboardAccountTab extends StatelessWidget {
           orElse: () => null,
         );
 
-        return CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: _AccountCurvedProfileBlock(
-                user: user,
-                onBackPressed: onBack,
-                onSettingsPressed: () => _openChangePassword(context),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: _AccountCurvedProfileBlock(
+                      user: user,
+                      onBackPressed: onBack,
+                      onSettingsPressed: () => _openChangePassword(context),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+                      child: _AccountMenuCard(
+                        onNavigate: (route) =>
+                            _navigateAccountMenu(context, route),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
-                child: _AccountMenuCard(
-                  onSignOut: onSignOut,
-                  onItemTap: (label) => _showComingSoon(context, label),
-                ),
-              ),
-            ),
+            _AccountBottomLogoutBar(onSignOut: onSignOut),
           ],
         );
       },
     );
   }
 
-  // In the widget that calls _openChangePassword, add this check:
-  static void _openChangePassword(BuildContext context) {
-    try {
-      final authCubit = context.read<AuthCubit>();
-      Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          builder:
-              (_) => BlocProvider.value(
-                value: authCubit,
-                child: const ChangePasswordScreen(),
-              ),
-        ),
-      );
-    } catch (e) {
-      debugPrint('AuthCubit not found: $e');
+  static void _navigateAccountMenu(
+    BuildContext context,
+    _AccountMenuRoute route,
+  ) {
+    switch (route) {
+      case _AccountMenuRoute.settings:
+        _openChangePassword(context);
+        return;
+      case _AccountMenuRoute.profileQuick:
+        _pushPlaceholder(
+          context,
+          title: 'Account',
+          description:
+              'Manage your profile, status, and quick actions from here.',
+        );
+        return;
+      case _AccountMenuRoute.themes:
+        _pushPlaceholder(
+          context,
+          title: 'Themes',
+          description:
+              'Pick light or dark mode and accent options for the app.',
+        );
+        return;
+      case _AccountMenuRoute.notification:
+        _pushPlaceholder(
+          context,
+          title: 'Notifications',
+          description:
+              'Control push alerts, email updates, and quiet hours.',
+        );
+        return;
+      case _AccountMenuRoute.hotkeys:
+        _pushPlaceholder(
+          context,
+          title: 'Hotkeys',
+          description: 'View keyboard shortcuts to move faster in Genbo.',
+        );
+        return;
+      case _AccountMenuRoute.downloadApps:
+        _pushPlaceholder(
+          context,
+          title: 'Download apps',
+          description: 'Get Genbo on other platforms and linked tools.',
+        );
+        return;
+      case _AccountMenuRoute.referrals:
+        _pushPlaceholder(
+          context,
+          title: 'Referrals',
+          description:
+              'Invite friends and earn rewards. A new bonus is available.',
+        );
+        return;
+      case _AccountMenuRoute.help:
+        _pushPlaceholder(
+          context,
+          title: 'Help',
+          description: 'Browse guides, FAQs, and contact support.',
+        );
+        return;
+      case _AccountMenuRoute.trash:
+        _pushPlaceholder(
+          context,
+          title: 'Trash',
+          description: 'Review and restore items you have removed.',
+        );
+        return;
     }
   }
 
-  static void _showComingSoon(BuildContext context, [String? feature]) {
-    final message =
-        feature == null ? 'Coming soon.' : '$feature is coming soon.';
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  static void _pushPlaceholder(
+    BuildContext context, {
+    required String title,
+    required String description,
+  }) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _AccountPlaceholderScreen(
+          title: title,
+          description: description,
+        ),
+      ),
+    );
+  }
+
+  static void _openChangePassword(BuildContext context) {
+    final authCubit = context.read<AuthCubit>();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: authCubit,
+          child: const ChangePasswordScreen(),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountPlaceholderScreen extends StatelessWidget {
+  const _AccountPlaceholderScreen({
+    required this.title,
+    required this.description,
+  });
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          description,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: GenboColors.label,
+                height: 1.45,
+              ),
+        ),
+      ),
+    );
   }
 }
 
@@ -196,10 +318,9 @@ class _AccountCurvedProfileBlock extends StatelessWidget {
 }
 
 class _AccountMenuCard extends StatelessWidget {
-  const _AccountMenuCard({required this.onSignOut, required this.onItemTap});
+  const _AccountMenuCard({required this.onNavigate});
 
-  final VoidCallback onSignOut;
-  final void Function(String label) onItemTap;
+  final void Function(_AccountMenuRoute route) onNavigate;
 
   @override
   Widget build(BuildContext context) {
@@ -223,69 +344,114 @@ class _AccountMenuCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _MenuUserHeader(onItemTap: onItemTap),
+          _MenuUserHeader(onNavigate: onNavigate),
           const Divider(height: 1),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.format_paint_outlined,
-            label: 'Themes',
-            trailing: _ShortcutHint('1'),
-            onTap: () => onItemTap('Themes'),
+            title: 'Themes',
+            subtitle: 'Light, dark, and accent for Genbo',
+            onTap: () => onNavigate(_AccountMenuRoute.themes),
           ),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.settings_outlined,
-            label: 'Settings',
-            trailing: _ShortcutHint('2'),
-            onTap: () => onItemTap('Settings'),
+            title: 'Settings',
+            subtitle: 'Password, security, and preferences',
+            onTap: () => onNavigate(_AccountMenuRoute.settings),
           ),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.notifications_outlined,
-            label: 'Notification',
-            trailing: _ShortcutHint('3'),
-            onTap: () => onItemTap('Notification'),
+            title: 'Notification',
+            subtitle: 'Push, email, and quiet hours',
+            onTap: () => onNavigate(_AccountMenuRoute.notification),
           ),
           const Divider(height: 1),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.keyboard_alt_outlined,
-            label: 'Hotkeys',
-            trailing: const Icon(Icons.chevron_right, color: GenboColors.hint),
-            onTap: () => onItemTap('Hotkeys'),
+            title: 'Hotkeys',
+            subtitle: 'Shortcuts to jump around faster',
+            onTap: () => onNavigate(_AccountMenuRoute.hotkeys),
           ),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.apps_outlined,
-            label: 'Download apps',
-            trailing: const Icon(Icons.chevron_right, color: GenboColors.hint),
-            onTap: () => onItemTap('Download apps'),
+            title: 'Download apps',
+            subtitle: 'Genbo on web, desktop, and more',
+            onTap: () => onNavigate(_AccountMenuRoute.downloadApps),
           ),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.card_giftcard_outlined,
-            label: 'Referrals',
-            trailing: _NewBadge(),
-            onTap: () => onItemTap('Referrals'),
+            title: 'Referrals',
+            subtitle: 'Invite friends · New rewards bonus',
+            onTap: () => onNavigate(_AccountMenuRoute.referrals),
           ),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.help_outline,
-            label: 'Help',
-            trailing: Icon(
-              Icons.open_in_new,
-              size: 20,
-              color: GenboColors.hint.withValues(alpha: 0.85),
-            ),
-            onTap: () => onItemTap('Help'),
+            title: 'Help',
+            subtitle: 'Guides, FAQs, and support',
+            onTap: () => onNavigate(_AccountMenuRoute.help),
           ),
           const Divider(height: 1),
-          _MenuTile(
+          _AccountMenuRow(
             icon: Icons.delete_outline,
-            label: 'Trash',
-            onTap: () => onItemTap('Trash'),
+            title: 'Trash',
+            subtitle: 'Deleted items you can restore',
+            onTap: () => onNavigate(_AccountMenuRoute.trash),
           ),
-          _MenuTile(
-            icon: Icons.logout,
-            label: 'Log out',
-            labelStyle: const TextStyle(
-              fontWeight: FontWeight.w600,
-              color: GenboColors.label,
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountBottomLogoutBar extends StatelessWidget {
+  const _AccountBottomLogoutBar({required this.onSignOut});
+
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
+    return Material(
+      elevation: 12,
+      shadowColor: Colors.black26,
+      color: Theme.of(context).colorScheme.surface,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: GenboColors.dividerMuted.withValues(alpha: 0.6),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottomInset),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonal(
+                style: FilledButton.styleFrom(
+                  foregroundColor: GenboColors.coralDark,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: onSignOut,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.logout, size: 22),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Log out',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            onTap: onSignOut,
           ),
         ],
       ),
@@ -294,9 +460,9 @@ class _AccountMenuCard extends StatelessWidget {
 }
 
 class _MenuUserHeader extends StatelessWidget {
-  const _MenuUserHeader({required this.onItemTap});
+  const _MenuUserHeader({required this.onNavigate});
 
-  final void Function(String label) onItemTap;
+  final void Function(_AccountMenuRoute route) onNavigate;
 
   @override
   Widget build(BuildContext context) {
@@ -309,19 +475,122 @@ class _MenuUserHeader extends StatelessWidget {
         final name = user?.name ?? '—';
         final initials = _nameInitials(name);
 
-        return Padding(
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => onNavigate(_AccountMenuRoute.profileQuick),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: GenboColors.surfaceWash,
+                      border: Border.all(
+                        color: GenboColors.coral.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: Text(
+                      initials,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: GenboColors.coral,
+                          ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: GenboColors.label,
+                              ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF2E7D32),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Online',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: GenboColors.hint),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.expand_more,
+                    color: GenboColors.hint,
+                    size: 26,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AccountMenuRow extends StatelessWidget {
+  const _AccountMenuRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: GenboColors.surfaceWash,
-                child: Text(
-                  initials,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: GenboColors.coral,
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: GenboColors.surfaceWash,
+                  border: Border.all(
+                    color: GenboColors.coral.withValues(alpha: 0.22),
                   ),
+                ),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: GenboColors.coral,
                 ),
               ),
               const SizedBox(width: 12),
@@ -330,135 +599,32 @@ class _MenuUserHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: GenboColors.label,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF2E7D32),
+                      title,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: GenboColors.label,
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Online',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: GenboColors.hint),
-                        ),
-                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: GenboColors.hint,
+                            height: 1.25,
+                          ),
                     ),
                   ],
                 ),
               ),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () => onItemTap('Account menu'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.keyboard_arrow_down,
-                          color: GenboColors.coral.withValues(alpha: 0.9),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              Icon(
+                Icons.expand_more,
+                color: GenboColors.hint,
+                size: 26,
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-}
-
-class _MenuTile extends StatelessWidget {
-  const _MenuTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.trailing,
-    this.labelStyle,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Widget? trailing;
-  final TextStyle? labelStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
-          children: [
-            Icon(icon, color: GenboColors.label.withValues(alpha: 0.75)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style:
-                    labelStyle ??
-                    Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(color: GenboColors.label),
-              ),
-            ),
-            if (trailing != null) trailing!,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ShortcutHint extends StatelessWidget {
-  const _ShortcutHint(this.digit);
-
-  final String digit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      '⌘$digit',
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: GenboColors.hint,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-    );
-  }
-}
-
-class _NewBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: GenboColors.coral,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        'New',
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );
