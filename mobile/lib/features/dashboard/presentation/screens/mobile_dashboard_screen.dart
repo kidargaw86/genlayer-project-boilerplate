@@ -45,6 +45,15 @@ class _DashboardShellState extends State<_DashboardShell> {
     });
   }
 
+  void _onAccountBack() {
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop();
+      return;
+    }
+    setState(() => _tabIndex = 0);
+  }
+
   Future<void> _logout() async {
     try {
       await context.read<AuthCubit>().logout();
@@ -62,7 +71,7 @@ class _DashboardShellState extends State<_DashboardShell> {
 
   @override
   Widget build(BuildContext context) {
-    final showAppBar = _tabIndex != 0;
+    final showAppBar = _tabIndex != 0 && _tabIndex != 2;
     return Scaffold(
       appBar: showAppBar
           ? AppBar(
@@ -81,7 +90,10 @@ class _DashboardShellState extends State<_DashboardShell> {
         children: [
           const DashboardHomeTab(),
           const DashboardOrderTab(),
-          DashboardAccountTab(onSignOut: _logout),
+          DashboardAccountTab(
+            onSignOut: _logout,
+            onBack: _onAccountBack,
+          ),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
