@@ -299,7 +299,15 @@ class AuthOnboardingFlowTest extends TestCase
             'password_confirmation' => 'newpassword123',
         ])
             ->assertStatus(200)
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data',
+                'errors',
+                'meta' => ['timestamp', 'api_version'],
+            ])
             ->assertJsonPath('success', false)
+            ->assertJsonPath('data', null)
             ->assertJsonPath(
                 'errors.current_password.0',
                 'The current password is incorrect.',
@@ -317,7 +325,15 @@ class AuthOnboardingFlowTest extends TestCase
             'password_confirmation' => 'password',
         ])
             ->assertStatus(200)
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data',
+                'errors',
+                'meta' => ['timestamp', 'api_version'],
+            ])
             ->assertJsonPath('success', false)
+            ->assertJsonPath('data', null)
             ->assertJsonPath('errors.password.0', fn (string $m) => str_contains(
                 $m,
                 'different from your current',

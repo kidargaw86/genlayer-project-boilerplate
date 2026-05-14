@@ -416,14 +416,11 @@ class AuthController extends Controller
         }
 
         if (Hash::check($validated['password'], $user->password)) {
-            return $this->badRequest(
-                'New password must be different from your current password.',
-                [
-                    'password' => [
-                        'Choose a password that is different from your current one.',
-                    ],
+            return $this->validationError([
+                'password' => [
+                    'Choose a password that is different from your current one.',
                 ],
-            );
+            ], 'New password must be different from your current password.');
         }
 
         $user->password = $validated['password'];
