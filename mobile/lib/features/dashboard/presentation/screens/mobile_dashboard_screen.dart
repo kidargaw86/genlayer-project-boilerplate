@@ -33,15 +33,19 @@ class _DashboardShell extends StatefulWidget {
 
 class _DashboardShellState extends State<_DashboardShell> {
   int _tabIndex = 0;
+  bool _sessionReady = false;
 
   static const _titles = ['Home', 'Order', 'Account'];
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await context.read<AuthCubit>().bootstrapSessionFromStore();
       if (!mounted) return;
       context.read<DashboardCubit>().load();
+      setState(() => _sessionReady = true);
     });
   }
 
@@ -72,6 +76,11 @@ class _DashboardShellState extends State<_DashboardShell> {
   @override
   Widget build(BuildContext context) {
     final showAppBar = _tabIndex != 0 && _tabIndex != 2;
+    if (!_sessionReady) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     return Scaffold(
       appBar: showAppBar
           ? AppBar(

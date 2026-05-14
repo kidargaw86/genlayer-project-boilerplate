@@ -37,6 +37,49 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<User> fetchCurrentUser() async {
+    final response = await _remote.fetchCurrentUser();
+
+    if ((response['success'] as bool?) != true) {
+      throw Exception(
+        _extractApiErrorMessage(
+          response,
+          fallback: 'Could not load your profile.',
+        ),
+      );
+    }
+
+    final data = response['data'];
+    if (data is! Map<String, dynamic>) {
+      throw Exception('Unexpected profile response.');
+    }
+
+    return User.fromJson(data);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final response = await _remote.changePassword(
+      currentPassword: currentPassword,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    );
+
+    if ((response['success'] as bool?) != true) {
+      throw Exception(
+        _extractApiErrorMessage(
+          response,
+          fallback: 'Password change failed.',
+        ),
+      );
+    }
+  }
+
+  @override
   Future<RegisterResult> register({
     required String name,
     required String email,
@@ -136,13 +179,19 @@ class AuthRepositoryImpl implements AuthRepository {
   }) {
     final errors = response['errors'];
     if (errors is Map<String, dynamic>) {
+      final lines = <String>[];
       for (final value in errors.values) {
-        if (value is List && value.isNotEmpty) {
-          final first = value.first;
-          if (first is String && first.trim().isNotEmpty) {
-            return first;
+        if (value is List) {
+          for (final item in value) {
+            final text = item?.toString().trim();
+            if (text != null && text.isNotEmpty) {
+              lines.add(text);
+            }
           }
         }
+      }
+      if (lines.isNotEmpty) {
+        return lines.join('\n');
       }
     }
 

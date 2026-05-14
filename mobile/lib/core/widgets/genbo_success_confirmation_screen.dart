@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/genbo_colors.dart';
+import 'package:mobile/core/widgets/genbo_primary_button.dart';
+
+/// Full-screen confirmation / success layout: illustration, title, message,
+/// primary action. Theming uses [ThemeData] + [GenboColors]; only the vertical
+/// structure mirrors common success screens (hero, heading, copy, CTA).
+///
+/// [onAction] should typically [Navigator.pop] or pop multiple routes.
+class GenboSuccessConfirmationScreen extends StatelessWidget {
+  const GenboSuccessConfirmationScreen({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+    this.illustration,
+  });
+
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  /// Optional hero; defaults to a simple themed success mark.
+  final Widget? illustration;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      backgroundColor: theme.colorScheme.surface,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Column(
+                  children: [
+                    const Spacer(),
+                    Center(
+                      child: illustration ??
+                          const _DefaultSuccessIllustration(),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: GenboColors.hint,
+                        height: 1.45,
+                      ),
+                    ),
+                    const Spacer(flex: 2),
+                    GenboPrimaryButton(
+                      label: actionLabel,
+                      onPressed: onAction,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DefaultSuccessIllustration extends StatelessWidget {
+  const _DefaultSuccessIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = (constraints.maxWidth * 0.52).clamp(160.0, 228.0);
+        return Container(
+          width: side,
+          height: side,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: GenboColors.surfaceWash,
+            border: Border.all(
+              color: GenboColors.coral.withValues(alpha: 0.28),
+              width: 2,
+            ),
+          ),
+          child: Icon(
+            Icons.check_rounded,
+            size: side * 0.42,
+            color: GenboColors.coral,
+          ),
+        );
+      },
+    );
+  }
+}

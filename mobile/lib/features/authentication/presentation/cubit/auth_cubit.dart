@@ -4,6 +4,8 @@ import 'package:mobile/core/session_store.dart';
 import 'package:mobile/features/authentication/data/repositories/auth_repository_impl.dart';
 import 'package:mobile/features/authentication/domain/entities/confirmation_method.dart';
 import 'package:mobile/features/authentication/domain/repositories/auth_repository.dart';
+import 'package:mobile/features/authentication/domain/usecases/change_password_use_case.dart';
+import 'package:mobile/features/authentication/domain/usecases/fetch_current_user_use_case.dart';
 import 'package:mobile/features/authentication/domain/usecases/login_use_case.dart';
 import 'package:mobile/features/authentication/domain/usecases/logout_use_case.dart';
 import 'package:mobile/features/authentication/domain/usecases/register_use_case.dart';
@@ -18,11 +20,15 @@ class AuthCubit extends Cubit<AuthState> {
     required VerifyPhoneUseCase verifyPhoneUseCase,
     required ResendConfirmationUseCase resendConfirmationUseCase,
     required LogoutUseCase logoutUseCase,
+    required FetchCurrentUserUseCase fetchCurrentUserUseCase,
+    required ChangePasswordUseCase changePasswordUseCase,
   })  : _loginUseCase = loginUseCase,
         _registerUseCase = registerUseCase,
         _verifyPhoneUseCase = verifyPhoneUseCase,
         _resendConfirmationUseCase = resendConfirmationUseCase,
         _logoutUseCase = logoutUseCase,
+        _fetchCurrentUserUseCase = fetchCurrentUserUseCase,
+        _changePasswordUseCase = changePasswordUseCase,
         super(const AuthState.initial());
 
   factory AuthCubit.create() {
@@ -35,6 +41,8 @@ class AuthCubit extends Cubit<AuthState> {
       verifyPhoneUseCase: VerifyPhoneUseCase(repository),
       resendConfirmationUseCase: ResendConfirmationUseCase(repository),
       logoutUseCase: LogoutUseCase(repository),
+      fetchCurrentUserUseCase: FetchCurrentUserUseCase(repository),
+      changePasswordUseCase: ChangePasswordUseCase(repository),
     );
   }
 
@@ -43,6 +51,8 @@ class AuthCubit extends Cubit<AuthState> {
   final VerifyPhoneUseCase _verifyPhoneUseCase;
   final ResendConfirmationUseCase _resendConfirmationUseCase;
   final LogoutUseCase _logoutUseCase;
+  final FetchCurrentUserUseCase _fetchCurrentUserUseCase;
+  final ChangePasswordUseCase _changePasswordUseCase;
 
   Future<void> signIn(String email, String password) async {
     emit(const AuthState.loading());
@@ -51,6 +61,40 @@ class AuthCubit extends Cubit<AuthState> {
       emit(AuthState.authenticated(user: user, token: token));
     } catch (e) {
       emit(AuthState.error(_toUserMessage(e)));
+    }
+  }
+
+  /// Restores [AuthState.authenticated] from the stored token via `/api/auth/me`.
+  Future<void> bootstrapSessionFromStore() async {
+    final session = SessionStore();
+    final token = await session.getAccessToken();
+    if (token == null || token.isEmpty) {
+      emit(const AuthState.initial());
+      return;
+    }
+
+    try {
+      final user = await _fetchCurrentUserUseCase();
+      emit(AuthState.authenticated(user: user, token: token));
+    } catch (_) {
+      emit(const AuthState.initial());
+    }
+  }
+
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    try {
+      await _changePasswordUseCase(
+        currentPassword: currentPassword,
+        password: password,
+        passwordConfirmation: passwordConfirmation,
+      );
+      return null;
+    } catch (e) {
+      return _toUserMessage(e);
     }
   }
 

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/theme/genbo_colors.dart';
 import 'package:mobile/core/widgets/genbo_curved_screen_header.dart';
+import 'package:mobile/core/widgets/genbo_curved_screen_heading_row.dart';
 import 'package:mobile/features/authentication/data/models/user.dart';
 import 'package:mobile/features/authentication/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/authentication/presentation/cubit/auth_state.dart';
+import 'package:mobile/features/authentication/presentation/screens/change_password_screen.dart';
 
 String _nameInitials(String name) {
   final trimmed = name.trim();
@@ -46,7 +48,7 @@ class DashboardAccountTab extends StatelessWidget {
               child: _AccountCurvedProfileBlock(
                 user: user,
                 onBackPressed: onBack,
-                onSettingsPressed: () => _showComingSoon(context),
+                onSettingsPressed: () => _openChangePassword(context),
               ),
             ),
             SliverToBoxAdapter(
@@ -61,6 +63,18 @@ class DashboardAccountTab extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  static void _openChangePassword(BuildContext context) {
+    final authCubit = context.read<AuthCubit>();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: authCubit,
+          child: const ChangePasswordScreen(),
+        ),
+      ),
     );
   }
 
@@ -86,8 +100,9 @@ class _AccountCurvedProfileBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = user?.name ?? 'Guest';
-    final subtitle = user?.email ?? 'Sign in to sync your profile';
+    final name = user?.name ?? '—';
+    final subtitle =
+        user?.email ?? 'Sign in again if your session has expired.';
     final initials = _nameInitials(name);
 
     return GenboCurvedScreenHeader(
@@ -111,10 +126,14 @@ class _AccountCurvedProfileBlock extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _ProfileTopBar(
+              GenboCurvedScreenHeadingRow(
                 title: 'Profile',
                 onBackPressed: onBackPressed,
-                onSettingsPressed: onSettingsPressed,
+                trailing: IconButton(
+                  tooltip: 'Settings',
+                  onPressed: onSettingsPressed,
+                  icon: const Icon(Icons.settings_outlined),
+                ),
               ),
               const SizedBox(height: 8),
               Center(
@@ -163,51 +182,6 @@ class _AccountCurvedProfileBlock extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProfileTopBar extends StatelessWidget {
-  const _ProfileTopBar({
-    required this.title,
-    required this.onBackPressed,
-    required this.onSettingsPressed,
-  });
-
-  final String title;
-  final VoidCallback onBackPressed;
-  final VoidCallback onSettingsPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          tooltip: 'Back',
-          onPressed: onBackPressed,
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-        ),
-        Expanded(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 48,
-          child: IconButton(
-            tooltip: 'Settings',
-            color: Colors.white,
-            onPressed: onSettingsPressed,
-            icon: const Icon(Icons.settings_outlined),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -323,7 +297,7 @@ class _MenuUserHeader extends StatelessWidget {
           authenticated: (u, _) => u,
           orElse: () => null,
         );
-        final name = user?.name ?? 'Guest';
+        final name = user?.name ?? '—';
         final initials = _nameInitials(name);
 
         return Padding(

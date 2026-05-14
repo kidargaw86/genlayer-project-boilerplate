@@ -22,6 +22,15 @@ class RegisterResult {
 abstract class AuthRepository {
   Future<(User user, String token)> login(String email, String password);
 
+  /// Loads the current user using the stored access token.
+  Future<User> fetchCurrentUser();
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  });
+
   Future<RegisterResult> register({
     required String name,
     required String email,

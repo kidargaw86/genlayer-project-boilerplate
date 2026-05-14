@@ -6,6 +6,9 @@ import 'package:mobile/core/theme/genbo_colors.dart';
 ///
 /// Use for map flows, full-width headers, etc. Pass safe-area top yourself,
 /// e.g. `top: MediaQuery.paddingOf(context).top + 8`.
+///
+/// For the common back + centered title (+ optional trailing) row, use
+/// [GenboCurvedScreenHeadingRow].
 class GenboCurvedScreenHeader extends StatelessWidget {
   const GenboCurvedScreenHeader({
     super.key,

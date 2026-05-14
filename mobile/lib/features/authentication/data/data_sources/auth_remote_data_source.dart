@@ -13,6 +13,26 @@ class AuthRemoteDataSource {
     });
   }
 
+  Future<Map<String, dynamic>> fetchCurrentUser() {
+    return _api.get('/api/auth/me', withAuth: true);
+  }
+
+  Future<Map<String, dynamic>> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) {
+    return _api.put(
+      '/api/auth/password',
+      {
+        'current_password': currentPassword,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      },
+      withAuth: true,
+    );
+  }
+
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,

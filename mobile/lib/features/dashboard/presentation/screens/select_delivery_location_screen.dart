@@ -12,6 +12,7 @@ import 'package:mobile/core/api_device_info.dart';
 import 'package:mobile/core/location_service.dart';
 import 'package:mobile/core/theme/genbo_colors.dart';
 import 'package:mobile/core/widgets/genbo_curved_screen_header.dart';
+import 'package:mobile/core/widgets/genbo_curved_screen_heading_row.dart';
 import 'package:mobile/core/widgets/genbo_primary_button.dart';
 import 'package:mobile/features/dashboard/domain/usecases/create_delivery_address_use_case.dart';
 import 'package:mobile/features/dashboard/presentation/utils/map_address_from_placemark.dart';
@@ -294,25 +295,9 @@ class _SelectDeliveryLocationScreenState
       padding: EdgeInsets.fromLTRB(8, topPadding + 8, 16, 20),
       child: Column(
         children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-              ),
-              const Expanded(
-                child: Text(
-                  'Set Delivery Location',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const SizedBox(width: 48),
-            ],
+          GenboCurvedScreenHeadingRow(
+            title: 'Set Delivery Location',
+            onBackPressed: () => Navigator.pop(context),
           ),
           const SizedBox(height: 12),
           TextField(
