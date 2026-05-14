@@ -11,6 +11,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:mobile/core/api_device_info.dart';
 import 'package:mobile/core/location_service.dart';
 import 'package:mobile/core/theme/genbo_colors.dart';
+import 'package:mobile/core/widgets/genbo_curved_screen_header.dart';
 import 'package:mobile/core/widgets/genbo_primary_button.dart';
 import 'package:mobile/features/dashboard/domain/usecases/create_delivery_address_use_case.dart';
 import 'package:mobile/features/dashboard/presentation/utils/map_address_from_placemark.dart';
@@ -289,9 +290,8 @@ class _SelectDeliveryLocationScreenState
   }
 
   Widget _buildHeader(double topPadding) {
-    return Container(
-      color: GenboColors.coral,
-      padding: EdgeInsets.fromLTRB(8, topPadding + 8, 16, 16),
+    return GenboCurvedScreenHeader(
+      padding: EdgeInsets.fromLTRB(8, topPadding + 8, 16, 20),
       child: Column(
         children: [
           Row(
@@ -333,6 +333,13 @@ class _SelectDeliveryLocationScreenState
               ),
             ),
           ),
+          if (_searchHint != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _searchHint!,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+          ],
         ],
       ),
     );
