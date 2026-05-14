@@ -10,6 +10,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:mobile/core/api_device_info.dart';
 import 'package:mobile/core/location_service.dart';
 import 'package:mobile/core/theme/genbo_colors.dart';
+import 'package:mobile/core/widgets/genbo_primary_button.dart';
 import 'package:mobile/features/dashboard/domain/usecases/create_delivery_address_use_case.dart';
 import 'package:mobile/features/dashboard/presentation/utils/map_address_from_placemark.dart';
 
@@ -272,61 +273,62 @@ class _SelectDeliveryLocationScreenState
             ),
           ),
           Expanded(
-            child: _bootstrapping
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      color: GenboColors.coral,
-                    ),
-                  )
-                : Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      GoogleMap(
-                        initialCameraPosition: CameraPosition(
-                          target: _cameraTarget,
-                          zoom: 15,
-                        ),
-                        mapType: MapType.normal,
-                        myLocationButtonEnabled: false,
-                        zoomControlsEnabled: false,
-                        compassEnabled: false,
-                        mapToolbarEnabled: false,
-                        onMapCreated: (c) {
-                          _mapController = c;
-                          _reverseGeocode();
-                        },
-                        onCameraMove: (pos) {
-                          _cameraTarget = pos.target;
-                        },
-                        onCameraIdle: _scheduleReverseGeocode,
+            child:
+                _bootstrapping
+                    ? const Center(
+                      child: CircularProgressIndicator(
+                        color: GenboColors.coral,
                       ),
-                      const IgnorePointer(
-                        child: Center(
-                          child: Icon(
-                            Icons.location_on,
-                            color: GenboColors.coral,
-                            size: 44,
+                    )
+                    : Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        GoogleMap(
+                          initialCameraPosition: CameraPosition(
+                            target: _cameraTarget,
+                            zoom: 15,
                           ),
+                          mapType: MapType.normal,
+                          myLocationButtonEnabled: false,
+                          zoomControlsEnabled: false,
+                          compassEnabled: false,
+                          mapToolbarEnabled: false,
+                          onMapCreated: (c) {
+                            _mapController = c;
+                            _reverseGeocode();
+                          },
+                          onCameraMove: (pos) {
+                            _cameraTarget = pos.target;
+                          },
+                          onCameraIdle: _scheduleReverseGeocode,
                         ),
-                      ),
-                      if (_geocodeBusy)
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 12,
+                        const IgnorePointer(
                           child: Center(
-                            child: SizedBox(
-                              width: 28,
-                              height: 28,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: GenboColors.coral,
-                              ),
+                            child: Icon(
+                              Icons.location_on,
+                              color: GenboColors.coral,
+                              size: 44,
                             ),
                           ),
                         ),
-                    ],
-                  ),
+                        if (_geocodeBusy)
+                          const Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 12,
+                            child: Center(
+                              child: SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: GenboColors.coral,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
           ),
           Material(
             color: Colors.white,
@@ -346,9 +348,9 @@ class _SelectDeliveryLocationScreenState
                   Text(
                     'Address title',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: GenboColors.label,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: GenboColors.label,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -366,12 +368,15 @@ class _SelectDeliveryLocationScreenState
                               (_bootstrapping
                                   ? 'Finding your current location…'
                                   : 'Move the map or search to set an address'),
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: _resolved == null
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(
+                            color:
+                                _resolved == null
                                     ? GenboColors.hint
                                     : GenboColors.label,
-                                height: 1.35,
-                              ),
+                            height: 1.35,
+                          ),
                         ),
                       ),
                     ],
@@ -422,17 +427,10 @@ class _SelectDeliveryLocationScreenState
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
-                    child: FilledButton(
+                    child: GenboPrimaryButton(
+                      label: _saving ? 'Saving…' : 'Continue',
                       onPressed: _saving ? null : _continue,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: GenboColors.coral,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                      ),
-                      child: Text(_saving ? 'Saving…' : 'Continue'),
+                      isLoading: _saving,
                     ),
                   ),
                 ],
