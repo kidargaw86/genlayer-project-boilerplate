@@ -45,8 +45,8 @@ class GenboSuccessConfirmationScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(
-                        child: illustration ??
-                            const _DefaultSuccessIllustration(),
+                        child:
+                            illustration ?? const _DefaultSuccessIllustration(),
                       ),
                       const SizedBox(height: 24),
                       Text(
@@ -70,10 +70,7 @@ class GenboSuccessConfirmationScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              GenboPrimaryButton(
-                label: actionLabel,
-                onPressed: onAction,
-              ),
+              GenboPrimaryButton(label: actionLabel, onPressed: onAction),
               const SizedBox(height: 16),
             ],
           ),
